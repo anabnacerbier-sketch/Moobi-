@@ -1,0 +1,665 @@
+moobi
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moobi - Educação Financeira</title>
+
+    <!-- Força o uso de HTTPS para evitar avisos de segurança -->
+    <script>
+        if (window.location.protocol === 'http:') {
+            window.location.href = 'https://' + window.location.hostname + window.location.pathname + window.location.search;
+        }
+    </script>
+    
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+    <!-- Inclui o Tailwind CSS via CDN para estilização -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            @apply bg-gray-100 text-gray-900;
+        }
+        .tab-button {
+            @apply px-4 py-2 text-xs md:text-base font-semibold border-b-4 transition-colors duration-200;
+        }
+        .tab-button.active {
+            @apply border-blue-900 text-blue-900;
+        }
+        .tab-button:not(.active) {
+            @apply border-transparent text-gray-500 hover:text-gray-700;
+        }
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        /* Estilo para a barra de rolagem */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: #a1a1aa; /* Cinza 400 */
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background-color: #f3f4f6; /* Cinza 100 */
+        }
+    </style>
+</head>
+<body class="antialiased flex items-center justify-center min-h-screen p-4 overflow-y-auto">
+
+    <!-- Conteúdo principal da aplicação -->
+    <div id="app-container" class="w-full max-w-4xl bg-white rounded-3xl shadow-2xl p-8 md:p-12 text-center relative border-4 border-amber-300">
+        
+        <!-- Estados da aplicação -->
+        <div id="loading-screen" class="flex flex-col items-center justify-center">
+            <h2 class="text-2xl font-bold text-blue-900 mb-4">Aguarde um momento...</h2>
+            <div class="animate-spin rounded-full h-12 w-12 border-4 border-blue-900 border-t-transparent"></div>
+        </div>
+
+        <div id="login-screen" class="hidden">
+            <h2 class="text-3xl font-bold text-blue-900 mb-6">Bem-vindo(a) à Moobi</h2>
+            <p class="text-lg text-gray-600 mb-8">
+                Para começar sua jornada, digite seu nome de usuário.
+            </p>
+            <input type="text" id="username-input" placeholder="Digite seu nome" class="w-full p-4 mb-4 border border-gray-300 rounded-xl text-center focus:outline-none focus:ring-2 focus:ring-blue-900 transition-all">
+            <button id="login-button" class="w-full px-8 py-4 bg-amber-500 text-white font-bold rounded-full shadow-lg hover:bg-amber-600 transition-colors transform hover:scale-105">
+                Entrar
+            </button>
+            <p id="login-feedback" class="mt-4 text-sm text-red-600 hidden">Por favor, digite um nome de usuário.</p>
+        </div>
+
+        <div id="setup-screen" class="hidden">
+            <h2 class="text-3xl font-bold text-blue-900 mb-4">Seus Gastos Mensais</h2>
+            <p class="text-lg text-gray-600 mb-8">
+                Selecione os tipos de gastos que você tem por mês para personalizar sua experiência.
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-8">
+                <button type="button" class="expense-button px-4 py-2 bg-amber-100 text-gray-800 rounded-full font-semibold hover:bg-amber-200 transition-colors" data-expense="gás">Gás</button>
+                <button type="button" class="expense-button px-4 py-2 bg-amber-100 text-gray-800 rounded-full font-semibold hover:bg-amber-200 transition-colors" data-expense="água">Água</button>
+                <button type="button" class="expense-button px-4 py-2 bg-amber-100 text-gray-800 rounded-full font-semibold hover:bg-amber-200 transition-colors" data-expense="mercado">Mercado</button>
+                <button type="button" class="expense-button px-4 py-2 bg-amber-100 text-gray-800 rounded-full font-semibold hover:bg-amber-200 transition-colors" data-expense="aluguel">Aluguel</button>
+                <button type="button" class="expense-button px-4 py-2 bg-amber-100 text-gray-800 rounded-full font-semibold hover:bg-amber-200 transition-colors" data-expense="internet">Internet</button>
+                <button type="button" class="expense-button px-4 py-2 bg-amber-100 text-gray-800 rounded-full font-semibold hover:bg-amber-200 transition-colors" data-expense="condominio">Condomínio</button>
+                <button type="button" class="expense-button px-4 py-2 bg-amber-100 text-gray-800 rounded-full font-semibold hover:bg-amber-200 transition-colors" data-expense="luz">Luz</button>
+                <button type="button" class="expense-button px-4 py-2 bg-amber-100 text-gray-800 rounded-full font-semibold hover:bg-amber-200 transition-colors" data-expense="mensalidade escolar">Mensalidade Escolar</button>
+                <button type="button" class="expense-button px-4 py-2 bg-amber-100 text-gray-800 rounded-full font-semibold hover:bg-amber-200 transition-colors" data-expense="telefone">Telefone</button>
+                <button type="button" class="expense-button px-4 py-2 bg-amber-100 text-gray-800 rounded-full font-semibold hover:bg-amber-200 transition-colors" data-expense="plano de saude">Plano de Saúde</button>
+                <button type="button" class="expense-button px-4 py-2 bg-amber-100 text-gray-800 rounded-full font-semibold hover:bg-amber-200 transition-colors" data-expense="streaming">Streaming</button>
+                <button type="button" class="expense-button px-4 py-2 bg-amber-100 text-gray-800 rounded-full font-semibold hover:bg-amber-200 transition-colors" data-expense="serviços de limpeza">Serviços de Limpeza</button>
+                <button type="button" class="expense-button px-4 py-2 bg-amber-100 text-gray-800 rounded-full font-semibold hover:bg-amber-200 transition-colors" data-expense="combustível">Combustível</button>
+                <button type="button" class="expense-button px-4 py-2 bg-amber-100 text-gray-800 rounded-full font-semibold hover:bg-amber-200 transition-colors" data-expense="transporte">Transporte</button>
+                <button type="button" class="expense-button px-4 py-2 bg-amber-100 text-gray-800 rounded-full font-semibold hover:bg-amber-200 transition-colors" data-expense="lazer e esporte">Lazer e Esporte</button>
+            </div>
+            <button id="save-expenses-button" class="w-full px-8 py-4 bg-blue-900 text-white font-bold rounded-full shadow-lg hover:bg-blue-800 transition-colors transform hover:scale-105">
+                Salvar e Continuar
+            </button>
+        </div>
+
+        <!-- Nova Tela Principal -->
+        <div id="main-app-content" class="hidden">
+            <div class="flex flex-col items-center justify-center">
+                <div class="w-full flex flex-col md:flex-row md:items-center md:justify-between mb-8">
+                    <button id="logout-button" class="px-4 py-2 text-sm bg-gray-200 text-gray-700 rounded-full hover:bg-gray-300 transition-colors mb-4 md:mb-0">
+                        Sair
+                    </button>
+                    <!-- Adicionado um identificador de usuário para saber quem está logado -->
+                    <p id="user-display" class="text-gray-700 font-bold text-center"></p>
+                    <div class="flex border-b-4 border-gray-300 w-full md:w-auto gap-2">
+                        <button id="tab-ir" class="tab-button active">IR</button>
+                        <button id="tab-gastos" class="tab-button">Meus Gastos</button>
+                        <button id="tab-meses" class="tab-button">Meses Anteriores</button>
+                        <button id="tab-investimentos" class="tab-button">Investimentos</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conteúdo das abas -->
+            <div id="content-ir" class="tab-content text-left">
+                <h2 class="text-3xl font-bold text-blue-900 mb-4">Tutorial: Como declarar seu Imposto de Renda</h2>
+                <p class="text-gray-600 mb-4">
+                    Declarar o Imposto de Renda (IR) pode parecer complicado, mas com um bom planejamento, torna-se uma tarefa simples. O objetivo é informar à Receita Federal seus rendimentos, bens e gastos.
+                </p>
+                
+                <h3 class="text-xl font-semibold text-gray-600 mt-6 mb-2">Passo 1: Reúna os Documentos</h3>
+                <p class="text-gray-600 mb-4">
+                    Junte todos os comprovantes de rendimentos (salários, aluguéis, etc.), comprovantes de despesas dedutíveis (saúde, educação, previdência), documentos de bens (imóveis, veículos) e dívidas.
+                </p>
+
+                <h3 class="text-xl font-semibold text-gray-600 mt-6 mb-2">Passo 2: Acesse o Programa da Receita Federal</h3>
+                <p class="text-gray-600 mb-4">
+                    Baixe o programa oficial da Receita Federal (IRPF) no site do governo. Preencha as informações com atenção.
+                </p>
+
+                <h3 class="text-xl font-semibold text-gray-600 mt-6 mb-2">Passo 3: Envie a Declaração</h3>
+                <p class="text-gray-600 mb-4">
+                    Após preencher todos os dados, verifique se há pendências e, finalmente, envie sua declaração. Guarde o recibo de entrega.
+                </p>
+                <button id="gemini-ir-button" class="w-full px-8 py-4 bg-amber-500 text-white font-bold rounded-full shadow-lg hover:bg-amber-600 transition-colors transform hover:scale-105 mt-8">
+                    Gerar Dica Financeira
+                </button>
+                <div id="gemini-ir-response" class="mt-4 p-4 bg-amber-100 border border-amber-200 rounded-lg text-left text-gray-800 hidden"></div>
+            </div>
+
+            <div id="content-gastos" class="tab-content hidden">
+                <h2 class="text-3xl font-bold text-blue-900 mb-4">Meus Gastos Mensais</h2>
+                <p class="text-lg text-gray-600 mb-8">
+                    Preencha seus gastos para ter uma visão clara da sua saúde financeira.
+                </p>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left rounded-lg overflow-hidden shadow-md">
+                        <thead class="bg-blue-900 text-white">
+                            <tr>
+                                <th class="py-3 px-4">Item</th>
+                                <th class="py-3 px-4">Valor (R$)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="gastos-table-body" class="bg-white">
+                            <tr>
+                                <td class="py-3 px-4 font-semibold text-gray-700">Salário</td>
+                                <td class="py-3 px-4">
+                                    <input type="number" id="salario-input" class="w-full p-2 border border-gray-300 rounded-md text-right" placeholder="0.00">
+                                </td>
+                            </tr>
+                            <!-- Linhas de gastos serão inseridas aqui pelo JS -->
+                        </tbody>
+                        <tfoot>
+                            <tr class="bg-gray-200 font-bold text-gray-700">
+                                <td class="py-3 px-4">Total de Gastos</td>
+                                <td class="py-3 px-4 text-right" id="total-gastos">R$ 0,00</td>
+                            </tr>
+                            <tr class="bg-amber-200 font-bold text-gray-800">
+                                <td class="py-3 px-4">Saldo do Mês</td>
+                                <td class="py-3 px-4 text-right" id="saldo-mes">R$ 0,00</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <button id="save-monthly-data" class="mt-8 w-full px-8 py-4 bg-blue-900 text-white font-bold rounded-full shadow-lg hover:bg-blue-800 transition-colors transform hover:scale-105">
+                    Salvar Dados do Mês
+                </button>
+                 <button id="gemini-economy-button" class="mt-4 w-full px-8 py-4 bg-amber-500 text-white font-bold rounded-full shadow-lg hover:bg-amber-600 transition-colors transform hover:scale-105">
+                    Gerar Sugestão de Economia
+                </button>
+                <div id="gemini-economy-response" class="mt-4 p-4 bg-amber-100 border border-amber-200 rounded-lg text-left text-gray-800 hidden"></div>
+            </div>
+
+            <div id="content-meses" class="tab-content hidden">
+                <h2 class="text-3xl font-bold text-blue-900 mb-4">Histórico de Meses Anteriores</h2>
+                <p class="text-lg text-gray-600 mb-8">
+                    Revise seus gastos de meses passados para acompanhar sua evolução financeira.
+                </p>
+                <div id="meses-anteriores-container" class="space-y-8">
+                    <!-- Histórico de tabelas de meses anteriores será inserido aqui pelo JS -->
+                </div>
+            </div>
+
+            <!-- Nova aba de Investimentos -->
+            <div id="content-investimentos" class="tab-content hidden">
+                <h2 class="text-3xl font-bold text-blue-900 mb-4">Onde Investir de Forma Segura</h2>
+                <p class="text-gray-600 mb-4">
+                    Investir seu dinheiro é o primeiro passo para o crescimento financeiro. Veja algumas opções seguras para começar.
+                </p>
+                
+                <h3 class="text-xl font-semibold text-gray-600 mt-6 mb-2">Tesouro Direto</h3>
+                <p class="text-gray-600 mb-4">
+                    Títulos públicos federais. É considerado um dos investimentos mais seguros do Brasil, pois é garantido pelo próprio governo. Existem diferentes tipos, como Tesouro Selic (ligado à taxa de juros), Tesouro IPCA+ (ligado à inflação) e Tesouro Prefixado (com taxa de retorno fixa).
+                </p>
+
+                <h3 class="text-xl font-semibold text-gray-600 mt-6 mb-2">CDB (Certificado de Depósito Bancário)</h3>
+                <p class="text-gray-600 mb-4">
+                    Emitido por bancos para captar recursos. É como emprestar dinheiro ao banco em troca de juros. Os CDBs são protegidos pelo FGC (Fundo Garantidor de Créditos) em até R$ 250 mil por CPF e por instituição financeira.
+                </p>
+
+                <h3 class="text-xl font-semibold text-gray-600 mt-6 mb-2">Fundos de Investimento</h3>
+                <p class="text-gray-600 mb-4">
+                    Um "condomínio" de investidores que junta dinheiro para aplicar em diferentes ativos, como ações, renda fixa, etc. É gerido por um profissional, o que pode ser ideal para quem não tem tempo para analisar o mercado.
+                </p>
+                <button id="gemini-invest-button" class="w-full px-8 py-4 bg-amber-500 text-white font-bold rounded-full shadow-lg hover:bg-amber-600 transition-colors transform hover:scale-105 mt-8">
+                    Gerar Dica de Investimento
+                </button>
+                <div id="gemini-invest-response" class="mt-4 p-4 bg-amber-100 border border-amber-200 rounded-lg text-left text-gray-800 hidden"></div>
+            </div>
+
+            <!-- Nova Seção de Compartilhar -->
+            <div id="share-link-section" class="mt-12 pt-8 border-t-2 border-gray-200 text-left">
+                <h2 class="text-2xl font-bold text-blue-900 mb-4">Compartilhe a Moobi</h2>
+                <p class="text-gray-600 mb-4">
+                    Compartilhe este link para que outras pessoas também possam começar a organizar suas finanças.
+                </p>
+                <div class="flex flex-col md:flex-row items-center gap-4">
+                    <!-- O link já está no formato HTTPS, o que garante a segurança da conexão. -->
+                    <input type="text" id="share-link-input" readonly class="w-full p-3 border border-gray-300 rounded-md bg-gray-50 text-gray-700 font-mono" value="https://moobi.app/share/abcdefg12345">
+                    <button id="copy-link-button" class="w-full md:w-auto px-6 py-3 bg-blue-900 text-white font-bold rounded-full shadow-lg hover:bg-blue-800 transition-colors">
+                        Copiar
+                    </button>
+                </div>
+                <p id="copy-feedback" class="mt-2 text-sm text-green-600 font-semibold hidden">Link copiado!</p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signOut, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, collection, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        // Variáveis globais fornecidas pelo ambiente
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // Inicializa o Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Referências aos elementos da tela
+        const loadingScreen = document.getElementById('loading-screen');
+        const loginScreen = document.getElementById('login-screen');
+        const setupScreen = document.getElementById('setup-screen');
+        const mainAppContent = document.getElementById('main-app-content');
+        const usernameInput = document.getElementById('username-input');
+        const loginButton = document.getElementById('login-button');
+        const loginFeedback = document.getElementById('login-feedback');
+        const logoutButton = document.getElementById('logout-button');
+        const userDisplay = document.getElementById('user-display');
+        const saveExpensesButton = document.getElementById('save-expenses-button');
+        const expenseButtons = document.querySelectorAll('.expense-button');
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const gastosTableBody = document.getElementById('gastos-table-body');
+        const totalGastosSpan = document.getElementById('total-gastos');
+        const saldoMesSpan = document.getElementById('saldo-mes');
+        const saveMonthlyDataButton = document.getElementById('save-monthly-data');
+        const mesesAnterioresContainer = document.getElementById('meses-anteriores-container');
+        const geminiEconomyButton = document.getElementById('gemini-economy-button');
+        const geminiEconomyResponse = document.getElementById('gemini-economy-response');
+        const geminiIrButton = document.getElementById('gemini-ir-button');
+        const geminiIrResponse = document.getElementById('gemini-ir-response');
+        const geminiInvestButton = document.getElementById('gemini-invest-button');
+        const geminiInvestResponse = document.getElementById('gemini-invest-response');
+        const shareLinkInput = document.getElementById('share-link-input');
+        const copyLinkButton = document.getElementById('copy-link-button');
+        const copyFeedback = document.getElementById('copy-feedback');
+
+        let currentUserId = null;
+        let selectedExpenses = [];
+        const monthlyData = {};
+
+        // Função para calcular o saldo e atualizar os valores
+        const calculateSaldo = () => {
+            const salarioInput = document.getElementById('salario-input');
+            const salario = parseFloat(salarioInput.value) || 0;
+            let totalGastos = 0;
+            const expenseInputs = document.querySelectorAll('.expense-value');
+            
+            expenseInputs.forEach(input => {
+                const value = parseFloat(input.value) || 0;
+                totalGastos += value;
+            });
+
+            const saldo = salario - totalGastos;
+            
+            totalGastosSpan.textContent = `R$ ${totalGastos.toFixed(2).replace('.', ',')}`;
+            saldoMesSpan.textContent = `R$ ${saldo.toFixed(2).replace('.', ',')}`;
+
+            monthlyData.salario = salario;
+            monthlyData.gastos = {};
+            expenseInputs.forEach(input => {
+                monthlyData.gastos[input.dataset.expense] = parseFloat(input.value) || 0;
+            });
+            monthlyData.saldo = saldo;
+        };
+        
+        // Função para mostrar uma tela específica
+        const showScreen = (screen) => {
+            loadingScreen.classList.add('hidden');
+            loginScreen.classList.add('hidden');
+            setupScreen.classList.add('hidden');
+            mainAppContent.classList.add('hidden');
+            screen.classList.remove('hidden');
+        };
+
+        // Função para alternar entre as abas
+        const switchTab = (tabId) => {
+            tabButtons.forEach(button => {
+                button.classList.remove('active');
+            });
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+
+            tabContents.forEach(content => {
+                content.classList.add('hidden');
+            });
+            document.getElementById(`content-${tabId}`).classList.remove('hidden');
+        };
+
+        // Renderiza a tabela de gastos
+        const renderGastosTable = (expenses) => {
+            gastosTableBody.innerHTML = '';
+            
+            const salarioRow = `
+                <tr>
+                    <td class="py-3 px-4 font-semibold text-gray-700">Salário</td>
+                    <td class="py-3 px-4">
+                        <input type="number" id="salario-input" class="w-full p-2 border border-gray-300 rounded-md text-right" placeholder="0.00">
+                    </td>
+                </tr>
+            `;
+            gastosTableBody.innerHTML += salarioRow;
+
+            expenses.forEach(expense => {
+                const row = `
+                    <tr>
+                        <td class="py-3 px-4">${expense}</td>
+                        <td class="py-3 px-4">
+                            <input type="number" class="w-full p-2 border border-gray-300 rounded-md text-right expense-value" placeholder="0.00" data-expense="${expense}">
+                        </td>
+                    </tr>
+                `;
+                gastosTableBody.innerHTML += row;
+            });
+
+            document.getElementById('salario-input').addEventListener('input', calculateSaldo);
+            document.querySelectorAll('.expense-value').forEach(input => {
+                input.addEventListener('input', calculateSaldo);
+            });
+
+            calculateSaldo();
+        };
+
+        // Renderiza o histórico de meses anteriores
+        const renderPastMonths = async (userId) => {
+            mesesAnterioresContainer.innerHTML = '';
+             try {
+                const monthlyDataRef = collection(db, `artifacts/${appId}/users/${userId}/monthlyData`);
+                
+                const querySnapshot = await getDocs(monthlyDataRef);
+                const pastMonthsData = [];
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    const date = new Date(data.date);
+                    const month = date.toLocaleString('pt-BR', { month: 'long', year: 'numeric' });
+                    pastMonthsData.push({ month: month, data: data });
+                });
+
+                if (pastMonthsData.length === 0) {
+                    mesesAnterioresContainer.innerHTML = '<p class="text-center text-gray-500">Nenhum histórico de gastos encontrado.</p>';
+                    return;
+                }
+                
+                pastMonthsData.sort((a, b) => new Date(b.data.date) - new Date(a.data.date));
+
+                pastMonthsData.forEach(monthData => {
+                    const tableHtml = `
+                        <div class="bg-gray-50 p-6 rounded-lg shadow-md">
+                            <h3 class="text-xl font-bold mb-4 text-blue-900">${monthData.month}</h3>
+                            <table class="w-full text-left">
+                                <thead class="bg-gray-100">
+                                    <tr>
+                                        <th class="py-2 px-4">Item</th>
+                                        <th class="py-2 px-4 text-right">Valor (R$)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="py-2 px-4 font-semibold text-gray-700">Salário</td>
+                                        <td class="py-2 px-4 text-right">R$ ${monthData.data.salario.toFixed(2).replace('.', ',')}</td>
+                                    </tr>
+                                    ${Object.keys(monthData.data.gastos).map(expense => `
+                                        <tr>
+                                            <td class="py-2 px-4">${expense}</td>
+                                            <td class="py-2 px-4 text-right">R$ ${monthData.data.gastos[expense].toFixed(2).replace('.', ',')}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                                <tfoot>
+                                    <tr class="bg-gray-200 font-bold">
+                                        <td class="py-2 px-4">Saldo do Mês</td>
+                                        <td class="py-2 px-4 text-right">R$ ${monthData.data.saldo.toFixed(2).replace('.', ',')}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    `;
+                    mesesAnterioresContainer.innerHTML += tableHtml;
+                });
+            } catch (error) {
+                console.error("Erro ao buscar dados de meses anteriores:", error);
+                mesesAnterioresContainer.innerHTML = '<p class="text-center text-gray-500">Erro ao carregar o histórico de gastos.</p>';
+            }
+        };
+
+        // Lógica de autenticação e navegação
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                // A autenticação do Firebase é mantida, mas a lógica de dados agora usa um ID personalizado
+                currentUserId = user.uid; // Mantém o ID do Firebase
+                showScreen(setupScreen);
+            } else {
+                showScreen(loginScreen);
+            }
+        });
+
+        // Event Listeners
+        loginButton.addEventListener('click', async () => {
+            const username = usernameInput.value.trim();
+            if (username === '') {
+                loginFeedback.classList.remove('hidden');
+                return;
+            }
+            loginFeedback.classList.add('hidden');
+
+            try {
+                // Autentica-se anonimamente ou com o token de ambiente
+                let userCredential;
+                if (initialAuthToken) {
+                    userCredential = await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    userCredential = await signInAnonymously(auth);
+                }
+                const user = userCredential.user;
+                
+                // Salva o nome de usuário em um documento separado
+                const userDocRef = doc(db, `artifacts/${appId}/users`, user.uid);
+                await setDoc(userDocRef, { username: username });
+                
+                userDisplay.textContent = `Usuário: ${username}`;
+
+                // Agora, verifica se o usuário já fez a configuração inicial
+                const setupDocRef = doc(db, `artifacts/${appId}/users/${user.uid}/expenses`, 'monthlyExpenses');
+                const setupSnap = await getDoc(setupDocRef);
+
+                if (setupSnap.exists() && setupSnap.data().setupComplete) {
+                    selectedExpenses = setupSnap.data().expenses;
+                    showScreen(mainAppContent);
+                    renderGastosTable(selectedExpenses);
+                    switchTab('gastos');
+                } else {
+                    showScreen(setupScreen);
+                }
+
+            } catch (error) {
+                console.error("Erro de autenticação ou ao salvar o usuário: ", error);
+                loginFeedback.textContent = "Erro ao entrar. Por favor, tente novamente.";
+                loginFeedback.classList.remove('hidden');
+            }
+        });
+
+
+        logoutButton.addEventListener('click', async () => {
+            try {
+                await signOut(auth);
+                currentUserId = null;
+                showScreen(loginScreen);
+            } catch (error) {
+                console.error("Erro ao fazer logout:", error);
+            }
+        });
+        
+        expenseButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const expense = button.dataset.expense;
+                if (button.classList.contains('bg-blue-900')) {
+                    button.classList.remove('bg-blue-900', 'text-white');
+                    button.classList.add('bg-amber-100', 'text-gray-800');
+                    selectedExpenses = selectedExpenses.filter(e => e !== expense);
+                } else {
+                    button.classList.add('bg-blue-900', 'text-white');
+                    button.classList.remove('bg-amber-100', 'text-gray-800');
+                    selectedExpenses.push(expense);
+                }
+            });
+        });
+
+        saveExpensesButton.addEventListener('click', async () => {
+            const user = auth.currentUser;
+            if (user) {
+                const userDocRef = doc(db, `artifacts/${appId}/users/${user.uid}/expenses`, 'monthlyExpenses');
+                const dataToSave = {
+                    expenses: selectedExpenses,
+                    setupComplete: true
+                };
+                try {
+                    await setDoc(userDocRef, dataToSave);
+                    showScreen(mainAppContent);
+                    renderGastosTable(dataToSave.expenses);
+                    switchTab('gastos');
+                } catch (error) {
+                    console.error("Erro ao salvar despesas: ", error);
+                }
+            } else {
+                console.error("Não há usuário autenticado para salvar.");
+            }
+        });
+
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const tabId = button.id.replace('tab-', '');
+                switchTab(tabId);
+                if (tabId === 'meses' && auth.currentUser) {
+                    renderPastMonths(auth.currentUser.uid);
+                }
+            });
+        });
+        
+        saveMonthlyDataButton.addEventListener('click', async () => {
+            const user = auth.currentUser;
+            if (user && Object.keys(monthlyData.gastos).length > 0) {
+                 const monthlyCollectionRef = collection(db, `artifacts/${appId}/users/${user.uid}/monthlyData`);
+                 const data = {
+                    date: new Date().toISOString(),
+                    salario: monthlyData.salario,
+                    gastos: monthlyData.gastos,
+                    saldo: monthlyData.saldo
+                };
+                try {
+                    await addDoc(monthlyCollectionRef, data);
+                    console.log("Dados do mês salvos com sucesso!");
+                    calculateSaldo();
+                } catch (error) {
+                    console.error("Erro ao salvar dados do mês:", error);
+                }
+            } else {
+                console.error("Não há dados para salvar ou usuário não autenticado.");
+            }
+        });
+
+        const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=`;
+        const API_KEY = "";
+
+        async function generateText(prompt, button, responseElement) {
+            button.textContent = "Gerando...";
+            button.disabled = true;
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }]
+            };
+
+            try {
+                const response = await fetch(GEMINI_API_URL + API_KEY, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const text = result?.candidates?.[0]?.content?.parts?.[0]?.text || "Erro ao gerar resposta.";
+                responseElement.textContent = text;
+                responseElement.classList.remove('hidden');
+                return text;
+            } catch (error) {
+                console.error("Erro na chamada da API Gemini:", error);
+                responseElement.textContent = "Erro ao gerar resposta.";
+                responseElement.classList.remove('hidden');
+                return "Erro ao gerar resposta.";
+            } finally {
+                button.textContent = button.dataset.originalText;
+                button.disabled = false;
+            }
+        }
+        
+        geminiEconomyButton.dataset.originalText = geminiEconomyButton.textContent;
+        geminiIrButton.dataset.originalText = geminiIrButton.textContent;
+        geminiInvestButton.dataset.originalText = geminiInvestButton.textContent;
+
+
+        geminiEconomyButton.addEventListener('click', async () => {
+            const { salario, gastos } = monthlyData;
+            if (salario === undefined || Object.keys(gastos).length === 0) {
+                geminiEconomyResponse.textContent = "Por favor, preencha seu salário e pelo menos um gasto antes de gerar a sugestão.";
+                geminiEconomyResponse.classList.remove('hidden');
+                return;
+            }
+            
+            let prompt = `Considerando que meu salário é de R$ ${salario.toFixed(2)} e meus gastos mensais são:\n`;
+            for (const [expense, value] of Object.entries(gastos)) {
+                if (value > 0) {
+                    prompt += `- ${expense}: R$ ${value.toFixed(2)}\n`;
+                }
+            }
+            prompt += `\nCom base nessas informações, me dê uma dica prática e personalizada de como posso economizar dinheiro neste mês. Mantenha a resposta curta, direta e em português.`;
+            
+            await generateText(prompt, geminiEconomyButton, geminiEconomyResponse);
+        });
+
+        geminiIrButton.addEventListener('click', async () => {
+            const prompt = `Gere uma dica de educação financeira sobre Imposto de Renda no Brasil. A dica deve ser útil, fácil de entender e não muito longa.`;
+            await generateText(prompt, geminiIrButton, geminiIrResponse);
+        });
+
+        geminiInvestButton.addEventListener('click', async () => {
+            const prompt = `Gere uma dica de educação financeira sobre como e onde começar a investir de forma segura para iniciantes no Brasil. Use uma linguagem simples e direta.`;
+            await generateText(prompt, geminiInvestButton, geminiInvestResponse);
+        });
+
+        // Adiciona funcionalidade para copiar o link
+        copyLinkButton.addEventListener('click', () => {
+            shareLinkInput.select();
+            shareLinkInput.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                copyFeedback.classList.remove('hidden');
+                setTimeout(() => {
+                    copyFeedback.classList.add('hidden');
+                }, 3000);
+            } catch (err) {
+                console.error('Falha ao copiar o link:', err);
+            }
+        });
+
+    </script>
+</body>
+</html>
+
